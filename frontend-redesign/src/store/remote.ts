@@ -267,9 +267,22 @@ export async function unshareMap(mapId: string, email: string) {
   mergeMaps([await request<ApiMap>(`/maps/${encodeURIComponent(mapId)}/shares/${encodeURIComponent(email)}`, { method: 'DELETE' })]);
 }
 
+/** Turns a data URL into a file without fetch(): the site's security header (connect-src) does not allow fetch() on data: links. */
+function dataUrlToBlob(dataUrl: string): Blob {
+  const comma = dataUrl.indexOf(',');
+  const header = dataUrl.slice(0, comma);
+  const type = /^data:([^;,]+)/.exec(header)?.[1] ?? 'application/octet-stream';
+  const body = dataUrl.slice(comma + 1);
+  if (!header.includes(';base64')) return new Blob([decodeURIComponent(body)], { type });
+  const raw = atob(body);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
 /** The app keeps photos as small JPEG data URLs; the server wants the file itself. */
 async function uploadPhoto(locationId: number, dataUrl: string) {
-  const blob = await (await fetch(dataUrl)).blob();
+  const blob = dataUrlToBlob(dataUrl);
   const form = new FormData();
   form.append('file', blob, 'photo.jpg');
   await request(`/locations/${locationId}/photos`, { form });
