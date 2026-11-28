@@ -1,3 +1,4 @@
+# Render redeploys this service on every commit to main that touches backend/ (Auto-Deploy: On Commit).
 import logging
 import os
 

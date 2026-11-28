@@ -1,3 +1,4 @@
+// Render redeploys the site on every commit to main that touches frontend-redesign/ (Auto-Deploy: On Commit).
 /** Where the map pictures come from. If a host changes, change img-src in render.yaml and nginx.conf too,
  *  or the browser will block it.
  *  Street: Esri World Street Map (free for light use, no key, credit required).
