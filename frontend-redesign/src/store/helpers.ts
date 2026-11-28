@@ -85,18 +85,67 @@ export function findPossibleDuplicates(places: Place[], lat: number, lng: number
     .sort((a, b) => a.distanceKm - b.distanceKm);
 }
 
-/** Keyword rules standing in for the Gemini tag suggestions. Public maps may only use these. */
+/** The tags public maps allow (a fixed list keeps them tidy). Private maps can add their own. */
+export const PUBLIC_TAGS = [
+  'Heritage', 'Place of worship', 'Park', 'Campus', 'Street food', 'Cafe', 'Market', 'Viewpoint',
+  'Trail', 'Water body', 'Sports', 'Museum', 'Library', 'Study spot', 'Quiet spot', 'Photo spot',
+  'Landmark', 'Community spot',
+];
+
+/** Keyword rules standing in for the Gemini tag suggestions: the tags that match what was typed. */
 export function suggestTags(text: string): string[] {
   const t = text.toLowerCase();
   const rules: [RegExp, string][] = [
-    [/fort|qila|quila|palace|mahal|haveli|ruin|heritage/, 'Heritage'],
-    [/gurdwara|gurudwara|mandir|temple|masjid|church/, 'Place of worship'],
-    [/garden|park|lake|sanctuary|bagh|forest/, 'Park'],
-    [/campus|university|college|institute|school/, 'Campus'],
-    [/food|stall|chai|cafe|market|bazaar|dhaba/, 'Street food'],
-    [/view|sunset|sunrise/, 'Viewpoint'],
-    [/trail|path|shortcut/, 'Trail'],
+    [/fort|qila|quila|palace|mahal|haveli|ruin|heritage|monument|old /, 'Heritage'],
+    [/gurdwara|gurudwara|mandir|temple|masjid|mosque|church/, 'Place of worship'],
+    [/garden|park|sanctuary|bagh|forest|trees?|green|nature|natural/, 'Park'],
+    [/campus|university|college|institute|school|hostel|lab|workshop|department/, 'Campus'],
+    [/food|stall|chai|dhaba|snack|juice|restaurant|canteen|mess/, 'Street food'],
+    [/cafe|coffee|bakery/, 'Cafe'],
+    [/market|bazaar|shop|mall/, 'Market'],
+    [/view|sunset|sunrise|rooftop|terrace/, 'Viewpoint'],
+    [/trail|path|shortcut|walk|track/, 'Trail'],
+    [/lake|pond|river|canal|water|fountain|nahar|sarovar/, 'Water body'],
+    [/ground|stadium|court|gym|sports|field|swimming/, 'Sports'],
+    [/museum|gallery|exhibit/, 'Museum'],
+    [/library|reading/, 'Library'],
+    [/study|quiet|calm|peace|silent|bench/, 'Study spot'],
+    [/quiet|calm|peace|silent|serene|winter/, 'Quiet spot'],
+    [/photo|selfie|picturesque|scenic|beautiful|beauty|nature/, 'Photo spot'],
   ];
   const found = rules.filter(([re]) => re.test(t)).map(([, tag]) => tag);
   return found.length ? found : ['Landmark', 'Community spot'];
+}
+
+const STOP_WORDS = new Set([
+  'this', 'that', 'with', 'from', 'there', 'here', 'very', 'quite', 'near', 'behind', 'side', 'back', 'front', 'where', 'which',
+  'have', 'been', 'what', 'when', 'good', 'nice', 'place', 'places', 'also', 'into', 'over', 'under', 'about', 'around', 'just',
+  'their', 'they', 'them', 'your', 'some', 'many', 'much', 'more', 'most', 'like', 'sit', 'can', 'and', 'the', 'for', 'are', 'was',
+]);
+
+/** Meaningful words from the name and description, as tag options (so a tag can say what the person wrote). */
+export function wordTags(text: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of text.toLowerCase().split(/[^a-z]+/)) {
+    if (raw.length < 4 || raw.length > 20 || STOP_WORDS.has(raw) || seen.has(raw)) continue;
+    seen.add(raw);
+    out.push(raw.charAt(0).toUpperCase() + raw.slice(1));
+    if (out.length === 6) break;
+  }
+  return out;
+}
+
+/** Public maps: tags that match the text first, then the words the person wrote, then the rest of the fixed list. */
+export function publicTagChoices(text: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (tags: string[]) => tags.forEach((t) => { if (!seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); out.push(t); } });
+  const matched = suggestTags(text);
+  const generic = matched.length === 2 && matched[0] === 'Landmark' && matched[1] === 'Community spot';
+  if (!generic) add(matched);
+  add(wordTags(text));
+  add(generic ? matched : []);
+  add(PUBLIC_TAGS);
+  return out;
 }
