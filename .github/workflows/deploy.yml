@@ -1,0 +1,40 @@
+# Tells Render to deploy both services on every push to main (and on demand from the Actions tab).
+# Render's own auto-deploy was not reacting to new commits, so this does not depend on it.
+# Needs two repository secrets (Settings > Secrets and variables > Actions): RENDER_DEPLOY_HOOK_API and
+# RENDER_DEPLOY_HOOK_WEB. Each is the "Deploy Hook" URL from that service's Render Settings page.
+# Without them the job says so and stops; it never fails the build.
+name: Deploy to Render
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-render
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Render to deploy the API and the website
+        env:
+          HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          HOOK_WEB: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+        run: |
+          if [ -z "$HOOK_API" ] || [ -z "$HOOK_WEB" ]; then
+            echo "The RENDER_DEPLOY_HOOK_API / RENDER_DEPLOY_HOOK_WEB secrets are not set yet. Nothing was deployed from here."
+            exit 0
+          fi
+          status=0
+          for name in API WEB; do
+            hook_var="HOOK_$name"
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -X POST "${!hook_var}") || code=000
+            echo "Deploy hook for $name answered HTTP $code"
+            case "$code" in 2??) ;; *) status=1 ;; esac
+          done
+          exit $status
