@@ -23,6 +23,8 @@ export interface Place {
   description: string;
   /** Resized JPEG data URLs. */
   photos: string[];
+  /** The server's id for each photo, in the same order (not used with the built-in demo data). */
+  photoIds?: number[];
   addedBy: string; // username
   created: string; // ISO date
   verifiedOn?: string;

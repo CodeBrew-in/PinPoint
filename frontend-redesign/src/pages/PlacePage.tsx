@@ -5,7 +5,7 @@ import { Chip } from '../components/Chip';
 import { FieldCard } from '../components/FieldCard';
 import { useSession } from '../components/Layout';
 import { PhotoPlate } from '../components/PhotoPlate';
-import { addPhoto, deletePlace, fileToDataUrl, reportPlace, verifyPlace } from '../store/api';
+import { addPhoto, deletePhoto, deletePlace, fileToDataUrl, reportPlace, verifyPlace } from '../store/api';
 import { findMap } from '../store/helpers';
 import { useAppState } from '../store/store';
 import { REPORT_KINDS, type ReportKind } from '../store/types';
@@ -161,7 +161,21 @@ export default function PlacePage() {
         <div className="flex flex-wrap content-start gap-6">
           {place.photos.length === 0 && <PhotoPlate alt="No photo yet" tilt={-2} className="w-44" />}
           {place.photos.map((src, i) => (
-            <PhotoPlate key={i} src={src} alt={`Photo ${i + 1} of ${place.name}`} tilt={tilts[i % tilts.length]} className="w-44" />
+            <div key={place.photoIds?.[i] ?? i} className="flex flex-col items-center gap-2">
+              <PhotoPlate src={src} alt={`Photo ${i + 1} of ${place.name}`} tilt={tilts[i % tilts.length]} className="w-44" />
+              {canDelete && (
+                <Button
+                  variant="ghost"
+                  className="text-sm text-danger"
+                  onClick={() => {
+                    if (!window.confirm('Remove this photo? This cannot be undone.')) return;
+                    void run(() => deletePhoto(map.id, place.id, i));
+                  }}
+                >
+                  Remove photo
+                </Button>
+              )}
+            </div>
           ))}
         </div>
       </div>
