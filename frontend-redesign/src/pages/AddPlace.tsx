@@ -10,7 +10,7 @@ import { Input } from '../components/Input';
 import { PhotoPlate } from '../components/PhotoPlate';
 import { placePinIcon } from '../components/PlacePin';
 import { addPlace, addToExistingPlace, fileToDataUrl } from '../store/api';
-import { findMap, findPossibleDuplicates, suggestTags } from '../store/helpers';
+import { findMap, findPossibleDuplicates, publicTagChoices, suggestTags } from '../store/helpers';
 import { useAppState } from '../store/store';
 import type { MapData } from '../store/types';
 import { LoadError, Loading } from '../components/PageState';
@@ -69,8 +69,9 @@ function AddPlaceForm({ map }: { map: MapData }) {
   const lngN = Number(lng);
   const coordsOk = lat !== '' && lng !== '' && Math.abs(latN) <= 90 && Math.abs(lngN) <= 180;
   const suggestions = useMemo(() => suggestTags(`${name} ${description}`), [name, description]);
-  // Public maps only accept suggested tags, so a tag that stopped being suggested no longer counts.
-  const chosenTags = isPublic ? tags.filter((t) => suggestions.includes(t)) : tags;
+  const publicChoices = useMemo(() => publicTagChoices(`${name} ${description}`), [name, description]);
+  // Public maps only accept tags from the fixed list.
+  const chosenTags = isPublic ? tags.filter((t) => publicChoices.includes(t)) : tags;
   const canContinue = name.trim() !== '' && coordsOk && chosenTags.length > 0 && Boolean(photo);
 
   const dupes = useMemo(
@@ -324,14 +325,14 @@ function AddPlaceForm({ map }: { map: MapData }) {
         {!coordsOk && <p className="text-sm font-bold text-danger" role="alert">Enter a valid latitude (−90 to 90) and longitude (−180 to 180).</p>}
 
         <div>
-          <span className="label mb-1 block">{isPublic ? 'Tags (suggested for you)' : 'Tags'}</span>
+          <span className="label mb-1 block">{isPublic ? 'Tags (pick one or more)' : 'Tags'}</span>
           <div className="flex flex-wrap gap-2">
-            {(isPublic ? suggestions : [...new Set([...suggestions, ...tags])]).map((t) => (
+            {(isPublic ? publicChoices : [...new Set([...suggestions, ...tags])]).map((t) => (
               <Chip key={t} active={tags.includes(t)} onClick={() => toggleTag(t)}>{t}</Chip>
             ))}
           </div>
           {isPublic ? (
-            <p className="mt-2 text-sm">Public maps only allow the suggested tags. They update as you type.</p>
+            <p className="mt-2 text-sm">Public maps use this list of tags. Words from your name and description come first.</p>
           ) : (
             <div className="mt-2 flex gap-2">
               <Input
