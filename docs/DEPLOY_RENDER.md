@@ -64,6 +64,7 @@ The moderator role is given by e-mail address, and the account must exist first.
 
 ## Everyday running
 
+- **Auto-Deploy must say "On Commit"** on both services (Render > the service > Settings > Deploy). A service only watches its own folder (`backend/` or `frontend-redesign/`), so a change to docs alone deploys nothing.
 - **Deploy a change:** merge a pull request into `main`. Render redeploys both services by itself. If a change to `render.yaml` (headers, settings) does not show up, check that Auto Sync is on under Render > Blueprints > Settings, or press Manual Sync.
 - **Roll back:** Render dashboard, the service, **Events**, find the earlier deploy and **Rollback**.
 - **Stop new accounts at once:** set `SIGNUPS` to `closed` in the API service's Environment. Set it back to `open` to allow them again.
