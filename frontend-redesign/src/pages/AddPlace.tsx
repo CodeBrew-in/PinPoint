@@ -78,7 +78,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
     [isPublic, coordsOk, map.places, latN, lngN, name],
   );
 
-  async function onPhoto(file?: File) {
+  async function onPhoto(file?: File, fromCamera = false) {
     if (!file) return;
     setError('');
     try {
@@ -98,6 +98,11 @@ function AddPlaceForm({ map }: { map: MapData }) {
     } catch {
       /* unreadable EXIF: fall through to the manual message */
     }
+    if (fromCamera) {
+      // A photo taken in the browser carries no location, but the person is at the place: ask the phone where it is
+      locate('Photo taken here: coordinates set from the location of your phone. Move the pin if the place is somewhere else.');
+      return;
+    }
     setPhotoNote(
       'This photo has no location inside it. Phones often remove it: on Android pick the photo through "Browse" or "Files" instead of "Photos", ' +
         'on iPhone press Options and turn Location on, and photos sent through WhatsApp never keep it. ' +
@@ -105,7 +110,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
     );
   }
 
-  function useMyLocation() {
+  function locate(done: string) {
     if (!navigator.geolocation) {
       setPhotoNote('This browser cannot tell us where you are. Click the map or type the coordinates.');
       return;
@@ -115,7 +120,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
       (pos) => {
         setLat(pos.coords.latitude.toFixed(5));
         setLng(pos.coords.longitude.toFixed(5));
-        setPhotoNote('Coordinates set to where you are now. Move the pin on the map if the place is somewhere else.');
+        setPhotoNote(done);
         setLocating(false);
       },
       () => {
@@ -125,6 +130,8 @@ function AddPlaceForm({ map }: { map: MapData }) {
       { enableHighAccuracy: true, timeout: 15000 },
     );
   }
+
+  const useMyLocation = () => locate('Coordinates set to where you are now. Move the pin on the map if the place is somewhere else.');
 
   const toggleTag = (t: string) => setTags((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
   const addCustom = () => {
@@ -267,11 +274,18 @@ function AddPlaceForm({ map }: { map: MapData }) {
 
         <div>
           <span className="label mb-1 block">Photo</span>
-          <label className="card flex cursor-pointer flex-col items-center gap-2 border-dashed p-5 text-center">
-            <span className="font-display text-xl">{photo ? 'Change photo' : 'Choose a photo'}</span>
-            <span className="text-sm">JPG or PNG. If it has a location, we use it.</span>
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onPhoto(e.target.files?.[0])} />
-          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="card flex cursor-pointer flex-col items-center gap-2 border-dashed p-5 text-center">
+              <span className="font-display text-xl">{photo ? 'Change photo' : 'Choose a photo'}</span>
+              <span className="text-sm">JPG or PNG. If it has a location, we use it.</span>
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onPhoto(e.target.files?.[0])} />
+            </label>
+            <label className="card flex cursor-pointer flex-col items-center gap-2 border-dashed p-5 text-center">
+              <span className="font-display text-xl">Take a photo</span>
+              <span className="text-sm">Opens the camera. We use where you are standing.</span>
+              <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void onPhoto(e.target.files?.[0], true)} />
+            </label>
+          </div>
           {photo && (
             <div className="mt-3 flex items-center gap-4">
               <PhotoPlate src={photo} alt="Your photo" className="w-40" tilt={-2} />
