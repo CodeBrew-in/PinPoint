@@ -6,7 +6,9 @@
 # The database is Neon (free, never expires), not Render's own free Postgres (deleted after 30 days).
 # Photos are stored in that same database (MEDIA_BACKEND=db) because a free Render disk is wiped on restart.
 #
-# Both services redeploy by themselves when the CI checks pass on main (autoDeployTrigger: checksPass).
+# Both services redeploy by themselves on every commit to main (autoDeployTrigger: commit). main is protected, so changes
+# arrive through pull requests whose checks must pass first.
+# Changes to this file reach Render through the Blueprint: keep Auto Sync switched on (Render > Blueprints > the blueprint > Settings).
 # If Render says a service name is taken, pick another and update the two URLs marked "keep in step".
 
 services:
@@ -19,7 +21,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: commit
     envVars:
       - key: APP_ENV
         value: production
@@ -56,7 +58,7 @@ services:
     rootDir: frontend-redesign
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION
         value: "22"

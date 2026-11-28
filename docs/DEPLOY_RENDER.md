@@ -7,7 +7,7 @@ What you get, at no cost:
 | Website (frontend) | Render static site | always on |
 | API (backend) | Render free web service, Singapore | sleeps after 15 minutes without visitors; the first visit after that takes about a minute |
 | Database and photos | Neon free Postgres | 1 GB, never expires. Photos live in the same database, so they survive restarts. |
-| Updates | automatic | every time the GitHub checks pass on `main`, Render redeploys |
+| Updates | automatic | every commit to `main` makes Render redeploy (and the Blueprint's Auto Sync applies changes to `render.yaml`) |
 
 Do the steps in order. Never paste a password or connection string into a chat or an issue: type it only into the Render or Neon web page.
 
@@ -64,7 +64,7 @@ The moderator role is given by e-mail address, and the account must exist first.
 
 ## Everyday running
 
-- **Deploy a change:** merge a pull request into `main`. When the CI checks pass, Render redeploys both services by itself.
+- **Deploy a change:** merge a pull request into `main`. Render redeploys both services by itself. If a change to `render.yaml` (headers, settings) does not show up, check that Auto Sync is on under Render > Blueprints > Settings, or press Manual Sync.
 - **Roll back:** Render dashboard, the service, **Events**, find the earlier deploy and **Rollback**.
 - **Stop new accounts at once:** set `SIGNUPS` to `closed` in the API service's Environment. Set it back to `open` to allow them again.
 - **See errors:** Render dashboard, the service, **Logs**.
