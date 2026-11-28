@@ -222,6 +222,20 @@ export async function addPhoto(mapId: string, placeId: number, photo: string) {
   commit(withPlace(s, mapId, placeId, (p) => ({ ...p, photos: [...p.photos, photo] })));
 }
 
+/** Removes one photo from a place. `index` is its position in place.photos. */
+export async function deletePhoto(mapId: string, placeId: number, index: number) {
+  const s = getState();
+  const place = s.maps.find((m) => m.id === mapId)?.places.find((p) => p.id === placeId);
+  if (!place) throw new Error('Place not found.');
+  if (USE_API) {
+    const photoId = place.photoIds?.[index];
+    if (photoId === undefined) throw new Error('Photo not found.');
+    return remote.deletePhoto(mapId, placeId, photoId);
+  }
+  writableMap(s, mapId);
+  commit(withPlace(s, mapId, placeId, (p) => ({ ...p, photos: p.photos.filter((_, i) => i !== index) })));
+}
+
 /** Deletes the account and everything it owns (its maps, places and photos). Needs the password. */
 export async function deleteAccount(password: string) {
   if (USE_API) return remote.deleteAccount(password);

@@ -278,18 +278,23 @@ function AddPlaceForm({ map }: { map: MapData }) {
             <label className="card flex cursor-pointer flex-col items-center gap-2 border-dashed p-5 text-center">
               <span className="font-display text-xl">{photo ? 'Change photo' : 'Choose a photo'}</span>
               <span className="text-sm">JPG or PNG. If it has a location, we use it.</span>
-              <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onPhoto(e.target.files?.[0])} />
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
             <label className="card flex cursor-pointer flex-col items-center gap-2 border-dashed p-5 text-center">
               <span className="font-display text-xl">Take a photo</span>
               <span className="text-sm">Opens the camera. We use where you are standing.</span>
-              <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void onPhoto(e.target.files?.[0], true)} />
+              <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { void onPhoto(e.target.files?.[0], true); e.target.value = ''; }} />
             </label>
           </div>
           {photo && (
             <div className="mt-3 flex items-center gap-4">
               <PhotoPlate src={photo} alt="Your photo" className="w-40" tilt={-2} />
-              <p className="text-sm" role="status">{photoNote}</p>
+              <div className="flex flex-col items-start gap-2">
+                <p className="text-sm" role="status">{photoNote}</p>
+                <Button type="button" variant="ghost" className="text-sm text-danger" onClick={() => { setPhoto(undefined); setPhotoNote(''); }}>
+                  Remove photo
+                </Button>
+              </div>
             </div>
           )}
         </div>

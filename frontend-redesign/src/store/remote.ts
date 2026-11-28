@@ -60,6 +60,7 @@ function placeFromApi(l: ApiLocation): Place {
   return {
     id: l.id, name: l.name, lat: l.lat, lng: l.lng, tags: l.tags, description: l.description,
     photos: l.photos.map((p) => mediaUrl(p.url)),
+    photoIds: l.photos.map((p) => p.id),
     addedBy: l.owner_username, created: day(l.created_at),
     verifiedOn: l.verified_at ? day(l.verified_at) : undefined,
     verifiedBy: l.verified_by ?? undefined,
@@ -320,6 +321,11 @@ export async function reportPlace(_mapId: string, placeId: number, kind: ReportK
 export async function deleteAccount(password: string) {
   await request('/auth/me', { method: 'DELETE', json: { password } });
   signOut();
+}
+
+export async function deletePhoto(mapId: string, placeId: number, photoId: number) {
+  await request(`/locations/${placeId}/photos/${photoId}`, { method: 'DELETE' });
+  await loadMap(mapId);
 }
 
 export async function deletePlace(mapId: string, placeId: number) {
