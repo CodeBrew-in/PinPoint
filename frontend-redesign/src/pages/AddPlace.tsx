@@ -1,7 +1,7 @@
 import exifr from 'exifr';
 import { useEffect, useMemo, useState } from 'react';
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import { TILE_ATTRIBUTION, TILE_OPTIONS, TILE_URL } from '../lib/tiles';
+import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
+import { BaseMap } from '../components/BaseMap';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { Chip } from '../components/Chip';
@@ -53,6 +53,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
   const [merged, setMerged] = useState(false);
   const [photo, setPhoto] = useState<string>();
   const [photoNote, setPhotoNote] = useState('');
+  const [locating, setLocating] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   // Empty maps start on Patiala.
@@ -97,7 +98,32 @@ function AddPlaceForm({ map }: { map: MapData }) {
     } catch {
       /* unreadable EXIF: fall through to the manual message */
     }
-    setPhotoNote('No location found in this photo. Click the map or type coordinates.');
+    setPhotoNote(
+      'This photo has no location inside it. Phones often remove it: on Android pick the photo through "Browse" or "Files" instead of "Photos", ' +
+        'on iPhone press Options and turn Location on, and photos sent through WhatsApp never keep it. ' +
+        'Or press "Use my current location", click the map, or type the coordinates.',
+    );
+  }
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      setPhotoNote('This browser cannot tell us where you are. Click the map or type the coordinates.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLat(pos.coords.latitude.toFixed(5));
+        setLng(pos.coords.longitude.toFixed(5));
+        setPhotoNote('Coordinates set to where you are now. Move the pin on the map if the place is somewhere else.');
+        setLocating(false);
+      },
+      () => {
+        setPhotoNote('We could not get your location. Allow location for this site in the browser, or click the map.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
   }
 
   const toggleTag = (t: string) => setTags((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
@@ -271,6 +297,11 @@ function AddPlaceForm({ map }: { map: MapData }) {
           <Input label="Latitude" inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} />
           <Input label="Longitude" inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} />
         </div>
+        <div>
+          <Button type="button" variant="secondary" onClick={useMyLocation} disabled={locating}>
+            {locating ? 'Finding you…' : 'Use my current location'}
+          </Button>
+        </div>
         {!coordsOk && <p className="text-sm font-bold text-danger" role="alert">Enter a valid latitude (−90 to 90) and longitude (−180 to 180).</p>}
 
         <div>
@@ -309,7 +340,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
         <span className="label">Click the map to set the location</span>
         <div className="card h-[420px] overflow-hidden md:h-[560px]">
           <MapContainer center={[latN || 20, lngN || 78]} zoom={12} className="h-full w-full">
-            <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} {...TILE_OPTIONS} />
+            <BaseMap />
             <PickPoint onPick={(a, b) => { setLat(a.toFixed(5)); setLng(b.toFixed(5)); }} />
             {coordsOk && <Recenter lat={latN} lng={lngN} />}
             {coordsOk && <Marker position={[latN, lngN]} icon={placePinIcon(0, true)} zIndexOffset={1000} />}
