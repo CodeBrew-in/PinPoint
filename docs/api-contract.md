@@ -430,6 +430,29 @@ Saneh must approve before the website uses these. Part 1 of 2 (people, statistic
 
 Every change above is written to the audit log.
 
+### Part 2: hiding, removing, bulk actions, settings, export (all need an admin)
+
+**Hiding.** A map or place an admin has hidden answers `404` to everyone except admins (the owner too), is left out of every list, search, bounding-box result, map page, place count and pin list, and its photo links stop working at once. Places on a hidden map are hidden with it. Unhiding restores everything. Nothing is deleted.
+
+| Method and path | What it does |
+|---|---|
+| `GET /admin/maps?search=&visibility=&hidden=&limit=&offset=` | `{ total, items }`: id, title, category, visibility, owner_id, owner_username, places, hidden, created_at, updated_at. Includes private maps. |
+| `POST /admin/maps/{id}/hide` | Optional body `{ "reason" }` (up to 200 characters, goes to the audit log). |
+| `POST /admin/maps/{id}/unhide` | Makes it visible again. |
+| `DELETE /admin/maps/{id}` | Removes the map, its places and photos. `204`. |
+| `GET /admin/places?search=&map_id=&hidden=&limit=&offset=` | `{ total, items }`: id, name, map_id, map_title, owner_id, owner_username, visibility, hidden, map_hidden, lat, lng, tags, photos, created_at. |
+| `POST /admin/places/{id}/hide` and `/unhide` | As for maps. |
+| `DELETE /admin/places/{id}` and `DELETE /admin/places/{id}/photos/{photo_id}` | Remove a place or one photo. `204`. |
+| `POST /admin/reports/bulk` | Body `{ "ids": [1 to 100 report ids], "action": "dismiss" \| "remove" }`. Returns `{ done, skipped }` (missing or already resolved reports are skipped). One audit row per report. |
+| `POST /admin/places/bulk` | Body `{ "ids": [1 to 100 place ids], "action": "hide" \| "unhide" \| "delete" }`. Returns `{ done, skipped }`. One audit row per place. |
+| `GET /admin/settings` | `{ banner_text, banner_level, signups, signups_open, signups_default_open }`. `signups` is `open`, `closed` or `default` (use the server setting `SIGNUPS`). |
+| `PUT /admin/settings` | Any of `{ "banner_text" (up to 280 characters, empty removes the banner), "banner_level": "info" \| "warning", "signups": "open" \| "closed" \| "default" }`. Only the fields sent change. |
+| `GET /admin/export/{users\|places\|reports\|audit}.csv` | A spreadsheet file (UTF-8 with a byte-order mark, at most 20000 rows). No password hashes or tokens. Cells that start with `=`, `+`, `-` or `@` get a leading `'`. The download is recorded in the audit log. |
+
+**`GET /config` gains** `banner_text` (empty when there is no banner) and `banner_level` (`info` or `warning`). `signups_open` now follows the admin's switch when it has been set, else `SIGNUPS`.
+
+**`GET /admin/stats`** gains `maps.hidden` and `content.hidden_places`; hidden maps are no longer counted as `public` or `private`.
+
 ---
 
 ## Frontend mocks

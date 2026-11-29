@@ -109,7 +109,7 @@ def test_stats_match_the_data(client, admin, make_user):
 
     assert data["users"]["total"] == 3  # boss, alice, bob
     assert data["users"]["new_7_days"] == 3 and data["users"]["suspended"] == 0
-    assert data["maps"] == {"total": 2, "public": 1, "private": 1}
+    assert data["maps"] == {"total": 2, "public": 1, "private": 1, "hidden": 0}
     assert data["content"]["places"] == 1 and data["content"]["photos"] == 1 and data["content"]["photo_bytes"] > 0
     assert data["reports"] == {"open": 1, "resolved": 0}
     assert len(data["signups_per_day"]) == 30 and data["signups_per_day"][-1]["count"] == 3

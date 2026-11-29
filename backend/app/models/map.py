@@ -19,6 +19,8 @@ class Map(Base):
     visibility = Column(String(10), nullable=False, default="public", index=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    # Set by an admin: a hidden map (and every place on it) is invisible to everyone except admins
+    hidden_at = Column(DateTime, nullable=True)
 
     owner = relationship("User")
     shares = relationship("MapShare", back_populates="map", cascade="all, delete-orphan")

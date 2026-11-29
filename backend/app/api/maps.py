@@ -12,7 +12,7 @@ from app.models.map import Map, MapShare
 from app.models.user import User
 from app.schemas.location import LocationList
 from app.schemas.map import MapCreate, MapList, MapRead, ShareCreate
-from app.services.access import can_view_map
+from app.services.access import can_view_map, is_admin, visible_places
 from app.services.removal import audit, delete_files, remove_map
 from app.services.serializers import location_out, map_out
 
@@ -50,6 +50,8 @@ def list_maps(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
 
     query = db.query(Map)
+    if not is_admin(user):
+        query = query.filter(Map.hidden_at.is_(None))  # maps an admin has hidden are not listed for anyone else
     if scope == "public":
         query = query.filter(Map.visibility == "public")
     elif scope == "mine":
@@ -117,7 +119,7 @@ def list_map_locations(
     user: Optional[User] = Depends(optional_user),
 ):
     map_ = _visible_map(db, map_id, user)
-    return LocationList(items=[location_out(p) for p in map_.locations[offset : offset + limit]])
+    return LocationList(items=[location_out(p) for p in visible_places(map_, user)[offset : offset + limit]])
 
 
 @router.post("/{map_id}/shares", response_model=MapRead)

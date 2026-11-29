@@ -22,7 +22,7 @@ from app.schemas.location import (
     ReportCreate,
     ReportRead,
 )
-from app.services.access import can_view_location, can_view_map
+from app.services.access import can_view_location, can_view_map, is_admin
 from app.services.media import (
     ALLOWED,
     MAX_PHOTO_BYTES,
@@ -104,6 +104,10 @@ def list_locations(
     query = db.query(Location).filter(
         Location.lng >= west, Location.lng <= east, Location.lat >= south, Location.lat <= north
     )
+    if not is_admin(user):
+        # Places an admin has hidden, and places on hidden maps, are not shown to anyone else
+        hidden_maps = db.query(Map.id).filter(Map.hidden_at.isnot(None))
+        query = query.filter(Location.hidden_at.is_(None), or_(Location.map_id.is_(None), Location.map_id.notin_(hidden_maps)))
 
     # Guests see public places. Signed-in users also see their own, and those in maps they own or are shared on.
     visible = [Location.visibility == "public"]

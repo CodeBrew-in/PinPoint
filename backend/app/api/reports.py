@@ -35,6 +35,24 @@ def list_reports(
     return ReportList(items=[report_out(r) for r in reports])
 
 
+def resolve_open_report(db: Session, report: Report, moderator: User, action: str) -> list[str]:
+    """Dismiss an open report, or remove the place it is about. Returns the photo files to delete after commit."""
+    now = datetime.utcnow()
+    files: list[str] = []
+    report.status = "dismissed" if action == "dismiss" else "removed"
+    report.resolved_by_id = moderator.id
+    report.resolved_at = now
+    if action == "dismiss":
+        audit(db, moderator, "report_dismissed", "report", report.id, report.place_name)
+    else:
+        location = db.get(Location, report.location_id) if report.location_id else None
+        audit(db, moderator, "place_removed_by_moderator", "place", report.location_id, f"report {report.id}: {report.place_name}")
+        if location is not None:
+            # Closes every other open report about this place too
+            files = remove_location(db, location, moderator, now)
+    return files
+
+
 @router.post("/{report_id}/resolve", response_model=ReportRead)
 def resolve_report(
     report_id: int,
@@ -49,23 +67,7 @@ def resolve_report(
     if report.status != "open":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Report is already resolved")
 
-    now = datetime.utcnow()
-    files: list[str] = []
-
-    if body.action == "dismiss":
-        report.status = "dismissed"
-        report.resolved_by_id = moderator.id
-        report.resolved_at = now
-        audit(db, moderator, "report_dismissed", "report", report.id, report.place_name)
-    else:
-        report.status = "removed"
-        report.resolved_by_id = moderator.id
-        report.resolved_at = now
-        location = db.get(Location, report.location_id) if report.location_id else None
-        audit(db, moderator, "place_removed_by_moderator", "place", report.location_id, f"report {report.id}: {report.place_name}")
-        if location is not None:
-            # Closes every other open report about this place too
-            files = remove_location(db, location, moderator, now)
+    files = resolve_open_report(db, report, moderator, body.action)
 
     db.commit()
     db.refresh(report)

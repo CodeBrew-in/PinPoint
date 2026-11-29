@@ -7,13 +7,14 @@ from app.models.user import User
 from app.schemas.location import LocationPin, LocationRead, NoteRead, PhotoRead, ReportRead
 from app.schemas.map import MapPin, MapRead
 from app.schemas.user import username_of
+from app.services.access import visible_places
 from app.services.media import signed_photo_url
 
 MAX_PINS = 12
 
 
 def map_out(map_: Map, viewer: Optional[User]) -> MapRead:
-    places = map_.locations
+    places = visible_places(map_, viewer)
     contributors = {map_.owner_id} | {p.owner_id for p in places}
     is_owner = viewer is not None and viewer.id == map_.owner_id
     return MapRead(
