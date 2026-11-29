@@ -22,6 +22,11 @@ class User(Base):
     bio = Column(String(180), nullable=False, default="", server_default="")
     # Set when the person opened the link e-mailed to this address, proving they own it
     email_verified_at = Column(DateTime, nullable=True)
+    # 'user' (default), 'moderator' or 'admin'. Addresses in MODERATOR_EMAILS / ADMIN_EMAILS count as well (core/roles.py).
+    role = Column(String(12), nullable=False, default="user", server_default="user")
+    # Set by an admin: a suspended person cannot sign in or use the API
+    suspended_at = Column(DateTime, nullable=True)
+    suspended_reason = Column(String(200), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(
         DateTime,
