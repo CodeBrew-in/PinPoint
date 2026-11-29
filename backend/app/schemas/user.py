@@ -3,7 +3,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.core.roles import has_moderator_role
+from app.core.roles import role_name
 from app.schemas.common import UTCDateTime
 
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_-]{3,30}$")
@@ -108,7 +108,7 @@ def user_read(user) -> UserRead:
         username=username,
         name=user.name or username,
         bio=user.bio or "",
-        role="moderator" if has_moderator_role(user) else "member",
+        role=role_name(user),
         email_verified=user.email_verified_at is not None,
         created_at=user.created_at,
     )

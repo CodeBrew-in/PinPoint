@@ -62,6 +62,14 @@ The moderator role is given by e-mail address, and the account must exist first.
 2. In Render open the API service, **Environment**, set `MODERATOR_EMAILS` to your address (several: separate with commas), and save. Render restarts the service.
 3. Sign in again: you now see **Review** in the menu.
 
+## Make yourself an admin
+
+The admin area (`/admin`: statistics, people, reports, audit log) is also given by e-mail address, and the account must exist first.
+
+1. In Render open the API service, **Environment**, set `ADMIN_EMAILS` to your address (several: separate with commas), and save. Render restarts the service.
+2. Sign in again: you now see **Admin** in the menu. With e-mail confirmation required, the address must be confirmed.
+3. From the admin page you can make other accounts moderators or admins. Addresses listed in `ADMIN_EMAILS` or `MODERATOR_EMAILS` can only be changed in Render.
+
 ## Everyday running
 
 - **Auto-Deploy must say "On Commit"** on both services (Render > the service > Settings > Deploy). A service only watches its own folder (`backend/` or `frontend-redesign/`), so a change to docs alone deploys nothing.

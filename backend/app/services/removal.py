@@ -55,6 +55,28 @@ def remove_map(db: Session, map_: Map, actor: Optional[User]) -> list[str]:
     return files
 
 
+def remove_account(db: Session, user: User, actor: Optional[User] = None) -> list[str]:
+    """Delete an account and everything it owns: its maps (with all places on them), its places, the photos it
+    uploaded, its notes and reports (they go with the user row), and the shares made to its address.
+    Returns the photo files to delete after commit. The caller writes the audit record and commits."""
+    from app.models.location import Photo
+    from app.models.map import MapShare
+
+    files: list[str] = []
+    for map_ in db.query(Map).filter(Map.owner_id == user.id).all():
+        files += remove_map(db, map_, actor or user)
+    db.flush()
+    for location in db.query(Location).filter(Location.owner_id == user.id).all():
+        files += remove_location(db, location, actor or user)
+    for photo in db.query(Photo).filter(Photo.uploaded_by_id == user.id).all():
+        if photo.filename:
+            files.append(photo.filename)
+        db.delete(photo)
+    db.query(MapShare).filter(MapShare.email == user.email.strip().lower()).delete(synchronize_session=False)
+    db.delete(user)
+    return files
+
+
 def delete_files(filenames: list[str]) -> None:
     """Call after the database commit, so a failed commit never leaves a place without its photos."""
     for name in filenames:

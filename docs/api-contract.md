@@ -404,6 +404,34 @@ A confirmation link cannot be used to reset a password, or the other way round.
 
 ---
 
+## Version 6 additions (proposed): the admin area
+
+Saneh must approve before the website uses these. Part 1 of 2 (people, statistics, reports, audit log). Part 2 adds hiding, bulk actions, export and site settings.
+
+### Roles and suspension **(changed)**
+
+- `User.role` is now `"admin"`, `"moderator"` or `"member"`. An admin is an address listed in the server setting `ADMIN_EMAILS`, or an account an admin made one; the same rules apply as for moderators (confirmed address when `EMAIL_VERIFICATION=required`). Admins also have every moderator power.
+- A suspended account gets **`403`** "This account is suspended" on `POST /auth/login` (only after a correct password) and on every route that needs a signed-in user. On public routes it is treated as a guest.
+
+### New endpoints (all need an admin; `401` for guests, `403` for everyone else)
+
+| Method and path | What it does |
+|---|---|
+| `GET /admin/stats` | `users` (total, confirmed, new_7_days, new_30_days, suspended), `maps` (total, public, private), `content` (places, photos, notes, photo_bytes), `reports` (open, resolved), `signups_per_day` (30 entries, `{day, count}`), `server` (`today`, `last_30_days`, `per_day`: requests, errors_4xx, errors_5xx, average_ms). |
+| `GET /admin/users?search=&role=&limit=&offset=` | `{ total, items }`. `role` is `admin`, `moderator`, `member` or `suspended`. Each item: id, email, username, name, role, stored_role, listed_in_settings, email_verified, suspended, suspended_reason, created_at, maps, places. |
+| `GET /admin/users/{id}` | The same plus `photos`, `reports_against_their_places`, `reports_made`. |
+| `POST /admin/users/{id}/suspend` | Body `{ "reason" }` (3 to 200 characters). Not yourself, not another admin (`400`). |
+| `POST /admin/users/{id}/unsuspend` | Lifts the suspension. |
+| `POST /admin/users/{id}/verify-email` | Marks the address as confirmed. |
+| `PUT /admin/users/{id}/role` | Body `{ "role": "user" \| "moderator" \| "admin" }`. `400` for yourself and for addresses listed in `ADMIN_EMAILS` or `MODERATOR_EMAILS` (change those in the server settings). |
+| `DELETE /admin/users/{id}` | Deletes the account and everything it owns. Not yourself, not another admin. `204`. |
+| `GET /admin/reports?status=all\|open\|dismissed\|removed&limit=&offset=` | `{ total, items }` of `Report`, newest first. |
+| `GET /admin/audit?action=&limit=&offset=` | `{ total, items }`: id, actor (username or null), action, target_type, target_id, detail, created_at. |
+
+Every change above is written to the audit log.
+
+---
+
 ## Frontend mocks
 
 While an endpoint isn't merged yet, the frontend uses mock data in `frontend/src/mocks/`,

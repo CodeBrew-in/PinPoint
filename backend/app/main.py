@@ -1,11 +1,13 @@
 # Render redeploys this service on every commit to main that touches backend/ (Auto-Deploy: On Commit).
 import logging
 import os
+import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.admin import router as admin_router
 from app.api.config import router as config_router
 from app.api.health import router as health_router
 from app.api.auth import router as auth_router
@@ -14,6 +16,7 @@ from app.api.maps import router as maps_router
 from app.api.media import router as media_router
 from app.api.reports import router as reports_router
 from app.core.emailconfig import check_email_config
+from app.services import metrics
 from app.services.media import MAX_REQUEST_BYTES
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -29,6 +32,7 @@ app = FastAPI(
     docs_url=None if IS_PRODUCTION else "/docs",
     redoc_url=None if IS_PRODUCTION else "/redoc",
     openapi_url=None if IS_PRODUCTION else "/openapi.json",
+    lifespan=metrics.lifespan,
 )
 
 # Comma-separated list of frontend URLs allowed to call the API
@@ -69,6 +73,20 @@ async def limit_body_and_add_headers(request: Request, call_next):
     return response
 
 
+@app.middleware("http")
+async def count_requests(request: Request, call_next):
+    """Feeds the admin dashboard (requests, errors, speed). The health check is left out: it is pinged all day."""
+    started = time.perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+    finally:
+        if request.url.path != "/api/v1/health":
+            metrics.record(status_code, (time.perf_counter() - started) * 1000)
+
+
 API_PREFIX = "/api/v1"
 
 app.include_router(health_router, prefix=API_PREFIX)
@@ -78,3 +96,4 @@ app.include_router(maps_router, prefix=API_PREFIX)
 app.include_router(locations_router, prefix=API_PREFIX)
 app.include_router(reports_router, prefix=API_PREFIX)
 app.include_router(media_router, prefix=API_PREFIX)
+app.include_router(admin_router, prefix=API_PREFIX)

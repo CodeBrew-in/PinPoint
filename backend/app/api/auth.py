@@ -9,12 +9,10 @@ from app.api.deps import current_user
 from app.core.emailconfig import email_configured
 from app.core.events import log_event, mask_email
 from app.core.ratelimit import client_ip, hit
-from app.core.roles import is_moderator
+from app.core.roles import is_listed
 from app.core.settings import signups_open
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.database import get_db
-from app.models.location import Location, Photo
-from app.models.map import Map, MapShare
 from app.models.user import User
 from app.schemas.user import (
     AccountDelete,
@@ -29,7 +27,7 @@ from app.schemas.user import (
     user_read,
 )
 from app.services.emailflows import consume, send_password_reset, send_verification
-from app.services.removal import audit, delete_files, remove_location, remove_map
+from app.services.removal import audit, delete_files, remove_account
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -63,9 +61,9 @@ def signup(user: UserCreate, request: Request, background: BackgroundTasks, db: 
 
     existing_user = db.query(User).filter(func.lower(User.email) == user.email).first()
 
-    # An address listed in MODERATOR_EMAILS must already have an account before it is listed. E-mails are not
-    # verified, so otherwise the first person to sign up with that address would become a moderator.
-    if existing_user or is_moderator(user.email):
+    # An address listed in MODERATOR_EMAILS or ADMIN_EMAILS must already have an account before it is listed. E-mails
+    # are not verified, so otherwise the first person to sign up with that address would get the role.
+    if existing_user or is_listed(user.email):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered",
@@ -110,6 +108,10 @@ def login(user: UserLogin, request: Request, db: Session = Depends(get_db)):
             detail="Invalid email or password",
         )
 
+    if existing_user.suspended_at is not None:
+        log_event("login_refused_suspended", user_id=existing_user.id, ip=ip)
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This account is suspended")
+
     access_token = create_access_token(
         data={"sub": str(existing_user.id)}
     )
@@ -151,20 +153,8 @@ def delete_me(
     if not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong password")
 
-    files: list[str] = []
-    for map_ in db.query(Map).filter(Map.owner_id == user.id).all():
-        files += remove_map(db, map_, user)
-    db.flush()
-    for location in db.query(Location).filter(Location.owner_id == user.id).all():
-        files += remove_location(db, location, user)
-    for photo in db.query(Photo).filter(Photo.uploaded_by_id == user.id).all():
-        if photo.filename:
-            files.append(photo.filename)
-        db.delete(photo)
-    db.query(MapShare).filter(MapShare.email == user.email.strip().lower()).delete(synchronize_session=False)
-
     audit(db, None, "account_deleted", "user", user.id, f"ip {client_ip(request)}")
-    db.delete(user)  # notes and reports go with it (ON DELETE CASCADE)
+    files = remove_account(db, user)  # notes and reports go with the user (ON DELETE CASCADE)
     db.commit()
     delete_files(files)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
