@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
-import { Layout, RequireAuth } from './components/Layout';
+import { Layout, RequireAdmin, RequireAuth } from './components/Layout';
 import AddPlace from './pages/AddPlace';
 import { SignIn, SignUp } from './pages/Auth';
 import CreateMap from './pages/CreateMap';
@@ -13,6 +13,12 @@ import NotFound from './pages/NotFound';
 import PlacePage from './pages/PlacePage';
 import Profile from './pages/Profile';
 import ReviewQueue from './pages/ReviewQueue';
+import AdminAudit from './pages/admin/Audit';
+import AdminDashboard from './pages/admin/Dashboard';
+import AdminMapsAndPlaces from './pages/admin/MapsAndPlaces';
+import AdminReports from './pages/admin/Reports';
+import AdminSettings from './pages/admin/Settings';
+import AdminUsers from './pages/admin/Users';
 
 export default function App() {
   return (
@@ -38,6 +44,14 @@ export default function App() {
           <Route path="/maps/new" element={<CreateMap />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/review" element={<ReviewQueue />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/maps" element={<AdminMapsAndPlaces />} />
+            <Route path="/admin/reports" element={<AdminReports />} />
+            <Route path="/admin/audit" element={<AdminAudit />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

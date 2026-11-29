@@ -100,3 +100,24 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
 
 /** Photo urls from the API are relative (/media/photos/7.jpg) or absolute (S3 later). */
 export const mediaUrl = (path: string) => (/^https?:\/\//.test(path) ? path : `${API_ORIGIN}${path}`);
+
+/** Saves a file from the API (for example a CSV export). The login token travels in a header, so a plain link would not work. */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const token = getToken();
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError('Cannot reach the server. Check that the backend is running.', 0);
+  }
+  if (!response.ok) throw new ApiError(`The server answered with an error (${response.status}).`, response.status);
+  const match = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '');
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = match?.[1] ?? fallbackName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}

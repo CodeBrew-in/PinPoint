@@ -50,7 +50,7 @@ const REPORT_KIND_FROM_API = Object.fromEntries(Object.entries(REPORT_KIND_TO_AP
 function userFromApi(u: ApiUser): User {
   return {
     id: userId(u.id), username: u.username, name: u.name, email: u.email, bio: u.bio,
-    role: u.role === 'moderator' ? 'moderator' : 'member',
+    role: u.role === 'admin' ? 'admin' : u.role === 'moderator' ? 'moderator' : 'member',
     emailVerified: u.email_verified,
     passHash: '', // the server keeps passwords; the browser never has one
   };
@@ -135,12 +135,27 @@ async function startSession() {
 }
 
 /** Settings the site needs before sign-in. If the server cannot be reached, assume signup is open (the form shows the real error). */
-export async function fetchConfig(): Promise<{ signupsOpen: boolean; emailVerification: boolean }> {
+export interface SiteConfig {
+  signupsOpen: boolean;
+  emailVerification: boolean;
+  /** A message an admin put at the top of every page; empty when there is none. */
+  bannerText: string;
+  bannerLevel: 'info' | 'warning';
+}
+
+export async function fetchConfig(): Promise<SiteConfig> {
   try {
-    const c = await request<{ signups_open: boolean; email_verification: boolean }>('/config');
-    return { signupsOpen: c.signups_open, emailVerification: c.email_verification };
+    const c = await request<{
+      signups_open: boolean; email_verification: boolean; banner_text?: string; banner_level?: string;
+    }>('/config');
+    return {
+      signupsOpen: c.signups_open,
+      emailVerification: c.email_verification,
+      bannerText: c.banner_text ?? '',
+      bannerLevel: c.banner_level === 'warning' ? 'warning' : 'info',
+    };
   } catch {
-    return { signupsOpen: true, emailVerification: false };
+    return { signupsOpen: true, emailVerification: false, bannerText: '', bannerLevel: 'info' };
   }
 }
 

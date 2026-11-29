@@ -1,5 +1,5 @@
 export type Visibility = 'public' | 'private';
-export type Role = 'member' | 'moderator';
+export type Role = 'member' | 'moderator' | 'admin';
 
 export interface User {
   id: string;
