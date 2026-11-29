@@ -6,6 +6,9 @@ export const fmtCoords = (lat: number, lng: number, digits = 4) =>
 
 export const sessionUser = (s: State): User | null => s.users.find((u) => u.id === s.sessionUserId) ?? null;
 
+/** Moderators and admins may review reports and remove places. */
+export const canModerate = (user: User | null | undefined): boolean => user?.role === 'moderator' || user?.role === 'admin';
+
 /** Public maps are visible to everyone. Private maps only to the owner and people it is shared with. */
 export function canView(map: MapData, user: User | null): boolean {
   if (map.visibility === 'public') return true;

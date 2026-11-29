@@ -6,7 +6,7 @@ import { FieldCard } from '../components/FieldCard';
 import { useSession } from '../components/Layout';
 import { PhotoPlate } from '../components/PhotoPlate';
 import { addPhoto, deletePhoto, deletePlace, fileToDataUrl, reportPlace, verifyPlace } from '../store/api';
-import { findMap } from '../store/helpers';
+import { canModerate, findMap } from '../store/helpers';
 import { useAppState } from '../store/store';
 import { REPORT_KINDS, type ReportKind } from '../store/types';
 import { LoadError, Loading } from '../components/PageState';
@@ -36,7 +36,7 @@ export default function PlacePage() {
   if (!map || !place || load.result === 'missing') return <NotFound />;
 
   // The author, the owner of the map, or a moderator may delete a place (the server checks this too)
-  const canDelete = Boolean(user && (place.addedBy === user.username || map.ownerId === user.id || user.role === 'moderator'));
+  const canDelete = Boolean(user && (place.addedBy === user.username || map.ownerId === user.id || canModerate(user)));
 
   // Anyone can look at a public place. Confirming, adding photos or reporting needs an account.
   const needLogin = () => navigate('/signin', { state: { from: location.pathname + location.search } });

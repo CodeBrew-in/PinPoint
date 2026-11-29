@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { USE_API } from '../lib/http';
 import { resendVerification, signOut } from '../store/api';
-import { sessionUser } from '../store/helpers';
+import { canModerate, sessionUser } from '../store/helpers';
+import { fetchConfig, type SiteConfig } from '../store/remote';
 import { useAppState, useAuthReady } from '../store/store';
 import { Wordmark } from './Art';
 import { Loading } from './PageState';
@@ -22,6 +23,37 @@ export function RequireAuth() {
   if (!ready) return <Loading />;
   if (!user) return <Navigate to="/signin" state={{ from: location.pathname }} replace />;
   return <Outlet />;
+}
+
+/** Admin pages. Anyone else sees a plain "no access" page (the server refuses them too). */
+export function RequireAdmin() {
+  const user = useSession();
+  if (user?.role !== 'admin') {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <h1 className="text-5xl">No access</h1>
+        <p className="mt-3">Only admins can see this page.</p>
+      </div>
+    );
+  }
+  return <Outlet />;
+}
+
+/** A message an admin put at the top of every page (Admin > Settings). */
+function AnnouncementBanner() {
+  const [config, setConfig] = useState<SiteConfig>();
+  useEffect(() => {
+    if (USE_API) void fetchConfig().then(setConfig);
+  }, []);
+  if (!config?.bannerText) return null;
+  return (
+    <div
+      role="status"
+      className={`border-b-2 border-ink px-5 py-2 text-center text-sm font-bold md:px-10 ${config.bannerLevel === 'warning' ? 'bg-orange/30' : 'bg-sage/50'}`}
+    >
+      {config.bannerText}
+    </div>
+  );
 }
 
 /** Asks a signed-in person to open the link we e-mailed them. Only with the real backend, and only until they have. */
@@ -69,7 +101,8 @@ export function Layout() {
   ];
   const right = user
     ? [
-        ...(user.role === 'moderator' ? [{ to: '/review', label: 'Review' }] : []),
+        ...(user.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
+        ...(canModerate(user) ? [{ to: '/review', label: 'Review' }] : []),
         { to: '/profile', label: user.username },
       ]
     : [{ to: '/signin', label: 'Sign in' }];
@@ -139,6 +172,7 @@ export function Layout() {
           </div>
         )}
       </header>
+      <AnnouncementBanner />
       <ConfirmEmailBanner />
       <main className="flex-1">
         <Outlet />

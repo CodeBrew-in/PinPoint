@@ -3,6 +3,7 @@ import { Button } from '../components/Button';
 import { FieldCard } from '../components/FieldCard';
 import { useSession } from '../components/Layout';
 import { resolveReport } from '../store/api';
+import { canModerate } from '../store/helpers';
 import { LoadError, Loading } from '../components/PageState';
 import { loadReports } from '../store/remote';
 import { useAppState } from '../store/store';
@@ -12,9 +13,9 @@ export default function ReviewQueue() {
   const state = useAppState();
   const user = useSession();
   const [error, setError] = useState('');
-  const load = useLoad(() => (user?.role === 'moderator' ? loadReports() : Promise.resolve()), [user?.id]);
+  const load = useLoad(() => (canModerate(user) ? loadReports() : Promise.resolve()), [user?.id]);
 
-  if (user?.role !== 'moderator') {
+  if (!canModerate(user)) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         <h1 className="text-5xl">No access</h1>
