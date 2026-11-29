@@ -48,13 +48,13 @@ export default function CreateMap() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What kind of places belong on this map?"
-            className="w-full rounded-xl border-2 border-ink bg-cream px-3 py-2 text-[15px] placeholder:text-ink/50 focus:shadow-stamp"
+            className="w-full rounded-xl border-2 border-[#17171A] bg-[#2D2D2F] px-3 py-2 text-[15px] text-white placeholder:text-white/60 focus:shadow-stamp"
           />
         </label>
 
         <label className="block">
           <span className="label mb-1 block">Category</span>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-xl border-2 border-ink bg-cream px-3 py-2 text-[15px] focus:shadow-stamp">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-xl border-2 border-[#17171A] bg-[#2D2D2F] px-3 py-2 text-[15px] text-white focus:shadow-stamp">
             {categories.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
@@ -66,7 +66,7 @@ export default function CreateMap() {
               ['public', 'Public', 'Anyone signed in can find it and add places. Places are checked for duplicates and tagged from a suggested list.'],
               ['private', 'Private', 'Only you, and people you invite. Custom tags. Never shown in search.'],
             ] as const).map(([v, name, text]) => (
-              <label key={v} className={`card flex cursor-pointer gap-3 p-3 ${visibility === v ? '!bg-white' : ''}`}>
+              <label key={v} className={`card flex cursor-pointer gap-3 p-3 ${visibility === v ? '!border-orange !bg-[#3F3F43]' : ''}`}>
                 <input type="radio" name="visibility" className="mt-1 h-4 w-4 accent-ink" checked={visibility === v} onChange={() => setVisibility(v)} />
                 <span>
                   <span className="block font-display text-xl">{name}</span>

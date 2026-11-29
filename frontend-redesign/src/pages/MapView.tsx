@@ -91,11 +91,14 @@ function MapWithPlaces({ map, owner, contributors }: { map: MapData; owner: stri
     (p) => `${p.name} ${p.tags.join(' ')}`.toLowerCase().includes(query.toLowerCase()) && (!tag || p.tags.includes(tag)),
   );
   const active = map.places.find((p) => p.id === activeId) ?? map.places[0];
+  // Numbers belong to this map: 1, 2, 3 in the order places were added, with no gaps after a delete.
+  const numberOf = useMemo(() => new Map([...map.places].sort((a, b) => a.id - b.id).map((p, i) => [p.id, i + 1])), [map.places]);
+  const label = (id: number) => `#${String(numberOf.get(id) ?? 0).padStart(2, '0')}`;
 
   return (
     <div className="relative h-[calc(100vh-58px)] md:grid md:grid-cols-[360px_1fr]">
       <aside
-        className={`${showList ? 'flex' : 'hidden'} absolute inset-0 z-[600] min-h-0 flex-col gap-3 overflow-y-auto border-r-2 border-ink bg-page p-4 md:static md:z-auto md:flex`}
+        className={`${showList ? 'flex' : 'hidden'} absolute inset-0 z-[600] min-h-0 flex-col gap-3 overflow-y-auto border-r-2 border-ink bg-sage p-4 md:static md:z-auto md:flex`}
       >
         <Button className="self-start text-base md:hidden" onClick={() => setShowList(false)}>
           ← Show map
@@ -133,10 +136,10 @@ function MapWithPlaces({ map, owner, contributors }: { map: MapData; owner: stri
                   setActiveId(p.id);
                   setShowList(false);
                 }}
-                className={`card w-full p-3 text-left ${p.id === activeId ? '!bg-white' : ''}`}
+                className={`card w-full p-3 text-left ${p.id === activeId ? '!border-orange !bg-[#3F3F43]' : ''}`}
               >
                 <span className="label flex justify-between gap-2">
-                  <span>#{String(p.id).padStart(2, '0')}</span>
+                  <span>{label(p.id)}</span>
                   <span>{fmtCoords(p.lat, p.lng)}</span>
                 </span>
                 <span className="mt-1 block font-display text-xl leading-tight">{p.name}</span>
@@ -159,7 +162,7 @@ function MapWithPlaces({ map, owner, contributors }: { map: MapData; owner: stri
             <Marker
               key={p.id}
               position={[p.lat, p.lng]}
-              icon={placePinIcon(p.id, p.id === activeId)}
+              icon={placePinIcon(p.id === activeId)}
               zIndexOffset={p.id === activeId ? 1000 : 0}
               eventHandlers={{ click: () => setActiveId(p.id) }}
             />
@@ -180,7 +183,7 @@ function MapWithPlaces({ map, owner, contributors }: { map: MapData; owner: stri
               <div className="flex gap-3">
                 <PhotoPlate src={active.photos[0]} alt={`Photo of ${active.name}`} className="hidden w-28 shrink-0 md:inline-block" tilt={-2} />
                 <div>
-                  <h2 className="text-xl md:text-2xl">{active.name}</h2>
+                  <h2 className="text-xl md:text-2xl">{label(active.id)} {active.name}</h2>
                   <p className="label mt-1">
                     {active.verifiedOn ? `Verified · last ${active.verifiedOn}` : 'Not verified yet'}
                   </p>

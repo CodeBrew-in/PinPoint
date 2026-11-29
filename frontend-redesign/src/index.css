@@ -5,7 +5,7 @@
 
 @layer base {
   body {
-    @apply bg-page font-body text-ink antialiased;
+    @apply bg-sage font-body text-ink antialiased;
   }
   /* Page and section titles: heavy, uppercase. Smaller headings: bold, normal case. */
   h1, h2 {
@@ -25,8 +25,10 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border-2 border-ink bg-cream shadow-stamp;
+    @apply rounded-2xl border-2 border-[#17171A] bg-[#2D2D2F] text-white shadow-stamp;
   }
+  /* ghost buttons sit on dark cards in places */
+  .card .btn-ghost { @apply border-white/70 text-white hover:bg-white/15; }
   .label {
     @apply font-body text-[11px] font-bold uppercase tracking-[0.12em];
   }

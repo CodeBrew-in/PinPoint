@@ -54,7 +54,7 @@ export default function Explore() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="w-full rounded-xl border-2 border-ink bg-cream px-3 py-2 text-[15px] focus:shadow-stamp md:w-52"
+            className="w-full rounded-xl border-2 border-[#17171A] bg-[#2D2D2F] px-3 py-2 text-[15px] text-white focus:shadow-stamp md:w-52"
           >
             {sorts.map((s) => (
               <option key={s.id} value={s.id}>{s.label}</option>

@@ -55,7 +55,7 @@ export default function Profile() {
               maxLength={180}
               value={bio}
               onChange={(e) => { setBio(e.target.value); setProfileMsg(null); }}
-              className="w-full rounded-xl border-2 border-ink bg-cream px-3 py-2 text-[15px] focus:shadow-stamp"
+              className="w-full rounded-xl border-2 border-[#17171A] bg-[#2D2D2F] px-3 py-2 text-[15px] text-white focus:shadow-stamp"
             />
             <span className="label mt-1 block text-right">{bio.length} / 180</span>
           </label>

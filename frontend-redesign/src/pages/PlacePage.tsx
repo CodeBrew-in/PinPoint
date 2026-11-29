@@ -140,7 +140,7 @@ export default function PlacePage() {
                   rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full rounded-xl border-2 border-ink bg-cream px-3 py-2 text-[15px] focus:shadow-stamp"
+                  className="w-full rounded-xl border-2 border-[#17171A] bg-[#2D2D2F] px-3 py-2 text-[15px] text-white focus:shadow-stamp"
                 />
               </label>
               <div className="mt-3 flex gap-2">

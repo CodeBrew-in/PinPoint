@@ -212,13 +212,13 @@ function AddPlaceForm({ map }: { map: MapData }) {
   if (step === 'duplicates') {
     return (
       <div className="mx-auto max-w-2xl p-6 md:p-10">
-        <p className="label">Step 2 of 2 · Check nearby</p>
+        <p className="label">Similar places nearby</p>
         <h1 className="mt-1 text-4xl">Is it one of these?</h1>
         <p className="mt-2">We found places close to yours on this map. Pick one if it is the same place.</p>
         <ul className="mt-5 flex flex-col gap-3">
           {dupes.map(({ place, distanceKm }) => (
             <li key={place.id}>
-              <label className={`card flex cursor-pointer items-start gap-3 p-3 ${mergeInto === String(place.id) ? '!bg-white' : ''}`}>
+              <label className={`card flex cursor-pointer items-start gap-3 p-3 ${mergeInto === String(place.id) ? '!border-orange !bg-[#3F3F43]' : ''}`}>
                 <input
                   type="radio"
                   name="dupe"
@@ -237,7 +237,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
             </li>
           ))}
           <li>
-            <label className={`card flex cursor-pointer items-center gap-3 p-3 ${mergeInto === 'new' ? '!bg-white' : ''}`}>
+            <label className={`card flex cursor-pointer items-center gap-3 p-3 ${mergeInto === 'new' ? '!border-orange !bg-[#3F3F43]' : ''}`}>
               <input type="radio" name="dupe" className="h-4 w-4 accent-ink" checked={mergeInto === 'new'} onChange={() => setMergeInto('new')} />
               <span className="font-display text-xl">None of these, it is a new place</span>
             </label>
@@ -309,7 +309,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
             placeholder="What is here, and why is it worth visiting?"
-            className="w-full rounded-xl border-2 border-ink bg-cream px-3 py-2 text-[15px] placeholder:text-ink/50 focus:shadow-stamp"
+            className="w-full rounded-xl border-2 border-[#17171A] bg-[#2D2D2F] px-3 py-2 text-[15px] text-white placeholder:text-white/60 focus:shadow-stamp"
           />
         </label>
 
@@ -350,7 +350,7 @@ function AddPlaceForm({ map }: { map: MapData }) {
         {error && <p role="alert" className="text-sm font-bold text-danger">{error}</p>}
         <div className="flex items-center gap-3">
           <Button type="submit" variant="primary" disabled={!canContinue || busy} className="disabled:opacity-40">
-            {isPublic ? 'Check nearby' : 'Publish'}
+            Publish
           </Button>
           {!canContinue && <span className="text-sm">Needs a photo, a name, valid coordinates and at least one tag.</span>}
         </div>
@@ -363,9 +363,9 @@ function AddPlaceForm({ map }: { map: MapData }) {
             <BaseMap />
             <PickPoint onPick={(a, b) => { setLat(a.toFixed(5)); setLng(b.toFixed(5)); }} />
             {coordsOk && <Recenter lat={latN} lng={lngN} />}
-            {coordsOk && <Marker position={[latN, lngN]} icon={placePinIcon(0, true)} zIndexOffset={1000} />}
+            {coordsOk && <Marker position={[latN, lngN]} icon={placePinIcon(true)} zIndexOffset={1000} />}
             {map.places.map((p) => (
-              <Marker key={p.id} position={[p.lat, p.lng]} icon={placePinIcon(p.id, false)} />
+              <Marker key={p.id} position={[p.lat, p.lng]} icon={placePinIcon(false)} />
             ))}
           </MapContainer>
         </div>
