@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session, undefer
 
 from app.db.database import get_db
 from app.models.location import Photo
+from app.services.access import is_hidden_location
 from app.services.media import link_is_valid, photos_dir
 
 router = APIRouter(prefix="/media", tags=["media"])
@@ -22,6 +23,9 @@ def get_photo(
 
     photo = db.query(Photo).options(undefer(Photo.data)).filter(Photo.id == photo_id).first()
     if photo is None or not photo.stored:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Photo not found")
+    if photo.location is not None and is_hidden_location(photo.location):
+        # A signed link that is still valid must stop working as soon as an admin hides the place
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Photo not found")
 
     content = photo.data

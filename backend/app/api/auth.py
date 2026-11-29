@@ -10,7 +10,6 @@ from app.core.emailconfig import email_configured
 from app.core.events import log_event, mask_email
 from app.core.ratelimit import client_ip, hit
 from app.core.roles import is_listed
-from app.core.settings import signups_open
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.database import get_db
 from app.models.user import User
@@ -26,6 +25,7 @@ from app.schemas.user import (
     UserUpdate,
     user_read,
 )
+from app.services import sitesettings
 from app.services.emailflows import consume, send_password_reset, send_verification
 from app.services.removal import audit, delete_files, remove_account
 
@@ -55,7 +55,7 @@ def _pick_username(db: Session, requested: str | None) -> str:
 
 @router.post("/signup", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def signup(user: UserCreate, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
-    if not signups_open():
+    if not sitesettings.signups_open(db):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Signups are closed for now. Please check back later.")
     hit(f"signup:ip:{client_ip(request)}", limit=10, window_seconds=3600)
 

@@ -24,6 +24,8 @@ class Location(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     verified_at = Column(DateTime, nullable=True)
     verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    # Set by an admin: a hidden place is invisible to everyone except admins
+    hidden_at = Column(DateTime, nullable=True)
 
     map = relationship("Map", back_populates="locations")
     owner = relationship("User", foreign_keys=[owner_id])
