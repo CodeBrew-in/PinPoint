@@ -58,7 +58,7 @@ export default function Users() {
         <label className="block">
           <span className="label mb-1 block">Show</span>
           <select
-            className="rounded-lg border-2 border-ink bg-cream px-3 py-2 text-[15px]"
+            className="rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] text-white px-3 py-2 text-[15px]"
             value={role}
             onChange={(e) => { setOffset(0); setRole(e.target.value); }}
           >
@@ -119,7 +119,7 @@ export default function Users() {
                           <label className="text-xs">
                             <span className="sr-only">Role of {u.username}</span>
                             <select
-                              className="rounded-md border-2 border-ink bg-cream px-1 py-1 text-xs"
+                              className="rounded-md border-2 border-[#17171A] bg-[#2D2D2F] text-white px-1 py-1 text-xs"
                               value={u.stored_role}
                               disabled={u.listed_in_settings}
                               title={u.listed_in_settings ? 'Listed in the server settings. Change it there.' : undefined}

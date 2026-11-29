@@ -25,7 +25,7 @@ export function AdminShell({ title, intro, children }: { title: string; intro?: 
             to={t.to}
             end={t.end}
             className={({ isActive }) =>
-              `rounded-full border-2 border-ink px-4 py-1 text-sm font-bold ${isActive ? 'bg-ink text-white' : 'bg-cream text-ink hover:bg-white'}`
+              `rounded-full border-2 border-ink px-4 py-1 text-sm font-bold ${isActive ? 'bg-[#17171A] text-white' : 'bg-transparent text-ink hover:bg-white/40'}`
             }
           >
             {t.label}
@@ -50,6 +50,6 @@ export function Pager({ total, offset, onChange }: { total: number; offset: numb
 }
 
 export function Tag({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 'plain' | 'warn' | 'good' }) {
-  const color = tone === 'warn' ? 'bg-orange/30' : tone === 'good' ? 'bg-sage/60' : 'bg-cream';
+  const color = tone === 'warn' ? 'bg-orange/30' : tone === 'good' ? 'bg-sage/60' : 'bg-white/60';
   return <span className={`inline-block rounded-full border border-ink px-2 py-0.5 text-xs font-bold ${color}`}>{children}</span>;
 }

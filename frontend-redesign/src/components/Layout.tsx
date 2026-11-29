@@ -114,7 +114,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className={`relative z-[1100] ${onHome ? 'bg-sage' : 'border-b-2 border-ink bg-page'}`}>
+      <header className={`relative z-[1100] ${onHome ? 'bg-sage' : 'border-b-2 border-ink bg-sage'}`}>
         <nav className="mx-auto flex h-16 max-w-7xl items-center gap-7 px-5 md:px-10" aria-label="Main">
           <NavLink to="/" aria-label="PinPoint home">
             <Wordmark />
@@ -177,7 +177,7 @@ export function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t-2 border-ink bg-page">
+      <footer className="border-t-2 border-ink bg-sage">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 text-sm md:px-10">
           <span className="font-medium">PinPoint</span>
           <NavLink to="/privacy" className="hover:underline">Privacy</NavLink>

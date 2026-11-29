@@ -39,7 +39,7 @@ export default function Reports() {
         <label className="block">
           <span className="label mb-1 block">Show</span>
           <select
-            className="rounded-lg border-2 border-ink bg-cream px-3 py-2 text-[15px]"
+            className="rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] text-white px-3 py-2 text-[15px]"
             value={status}
             onChange={(e) => { setOffset(0); setPicked([]); setStatus(e.target.value); }}
           >

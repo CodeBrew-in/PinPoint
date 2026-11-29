@@ -4,8 +4,8 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'dark';
 
 const variants: Record<Variant, string> = {
   primary: 'border-ink bg-orange text-white',
-  secondary: 'border-ink bg-cream text-ink',
-  ghost: 'border-ink bg-transparent text-ink hover:bg-cream',
+  secondary: 'border-[#17171A] bg-[#3B3B3E] text-white',
+  ghost: 'btn-ghost border-ink bg-transparent text-ink hover:bg-white/40',
   dark: 'border-ink bg-ink text-white',
 };
 

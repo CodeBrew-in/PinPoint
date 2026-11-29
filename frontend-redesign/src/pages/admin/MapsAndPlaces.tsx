@@ -45,13 +45,13 @@ function MapsSection() {
         <div className="w-64"><Input label="Search maps" placeholder="title, description or category" value={typed} onChange={(e) => setTyped(e.target.value)} /></div>
         <label className="block">
           <span className="label mb-1 block">Visibility</span>
-          <select className="rounded-lg border-2 border-ink bg-cream px-3 py-2 text-[15px]" value={visibility} onChange={(e) => { setOffset(0); setVisibility(e.target.value); }}>
+          <select className="rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] text-white px-3 py-2 text-[15px]" value={visibility} onChange={(e) => { setOffset(0); setVisibility(e.target.value); }}>
             <option value="">All</option><option value="public">Public</option><option value="private">Private</option>
           </select>
         </label>
         <label className="block">
           <span className="label mb-1 block">Hidden</span>
-          <select className="rounded-lg border-2 border-ink bg-cream px-3 py-2 text-[15px]" value={hidden} onChange={(e) => { setOffset(0); setHidden(e.target.value); }}>
+          <select className="rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] text-white px-3 py-2 text-[15px]" value={hidden} onChange={(e) => { setOffset(0); setHidden(e.target.value); }}>
             <option value="">Any</option><option value="true">Hidden only</option><option value="false">Visible only</option>
           </select>
         </label>
@@ -139,7 +139,7 @@ function PlacesSection() {
         <div className="w-64"><Input label="Search places" placeholder="name or description" value={typed} onChange={(e) => setTyped(e.target.value)} /></div>
         <label className="block">
           <span className="label mb-1 block">Hidden</span>
-          <select className="rounded-lg border-2 border-ink bg-cream px-3 py-2 text-[15px]" value={hidden} onChange={(e) => { setOffset(0); setHidden(e.target.value); }}>
+          <select className="rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] text-white px-3 py-2 text-[15px]" value={hidden} onChange={(e) => { setOffset(0); setHidden(e.target.value); }}>
             <option value="">Any</option><option value="true">Hidden only</option><option value="false">Visible only</option>
           </select>
         </label>

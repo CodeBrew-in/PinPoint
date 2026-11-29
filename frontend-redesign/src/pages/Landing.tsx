@@ -72,14 +72,14 @@ export default function Landing() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
               {user ? (
-                // Already have an account: no sign-up prompt, just the way back to your maps.
-                <Link to="/my-maps" className="group inline-flex items-center gap-4">
+                // Already have an account: no sign-up prompt, just the way into the maps.
+                <Link to="/explore" className="group inline-flex items-center gap-4">
                   <span className="grid h-16 w-16 place-items-center rounded-full bg-orange text-white transition-transform group-hover:translate-x-1">
                     <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M4 12h16M14 6l6 6-6 6" />
                     </svg>
                   </span>
-                  <span className="text-lg font-medium text-orange-dark">Open My Maps</span>
+                  <span className="text-lg font-medium text-orange-dark">Explore</span>
                 </Link>
               ) : (
                 <>

@@ -53,7 +53,7 @@ export default function Settings() {
         <label className="mt-3 block">
           <span className="label mb-1 block">Message (up to 280 characters)</span>
           <textarea
-            className="w-full rounded-lg border-2 border-ink bg-cream px-3 py-2 text-[15px]"
+            className="w-full rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] text-white px-3 py-2 text-[15px]"
             rows={2}
             maxLength={280}
             value={text}
@@ -62,7 +62,7 @@ export default function Settings() {
         </label>
         <label className="mt-3 block">
           <span className="label mb-1 block">Style</span>
-          <select className="rounded-lg border-2 border-ink bg-cream px-3 py-2 text-[15px]" value={level} onChange={(e) => setLevel(e.target.value as 'info' | 'warning')}>
+          <select className="rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] text-white px-3 py-2 text-[15px]" value={level} onChange={(e) => setLevel(e.target.value as 'info' | 'warning')}>
             <option value="info">Information</option><option value="warning">Warning</option>
           </select>
         </label>

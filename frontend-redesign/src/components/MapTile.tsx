@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 import { PinMascot } from './Art';
 
 const CHARCOAL = '#2D2D2F';
-const ORANGE = '#E5432D';
 
 /** Light land colours for the tiles, tints of the palette. */
 export const LANDS = ['#DCE6EC', '#FBEFCB', '#D6EEE5'];
@@ -24,10 +23,13 @@ export type Pin = { lat: number; lng: number; name?: string };
 // Map area is 100 wide x 120 tall. The mascot's tip sits at (0.44, 0.857) of its own box.
 const MASCOT_W = 30;
 const MASCOT_H = 31.8;
+// Every other place is a smaller mascot, so the first one still stands out.
+const SMALL_W = 20;
+const SMALL_H = SMALL_W * (MASCOT_H / MASCOT_W);
 
 /**
- * A cute, stylised map (roads, a river, parks, a few buildings). Each place becomes a pin at its real
- * relative position, and the first place is marked by the mascot instead of a pin.
+ * A cute, stylised map (roads, a river, parks, a few buildings). Each place becomes a mascot at its real
+ * relative position, and every place is marked by the mascot, the first one larger.
  * It is an illustration, not a real map. Pass `absolute` classes via className when positioning it.
  */
 export function MapTile({
@@ -67,15 +69,17 @@ export function MapTile({
         <path d={river} stroke="#9CCBC4" strokeWidth="10" fill="none" strokeLinecap="round" />
         {roads.map((d, i) => <path key={i} d={d} stroke="#fff" strokeWidth="3.4" fill="none" />)}
         {roads.map((d, i) => <path key={`l${i}`} d={d} stroke="#E4DCC6" strokeWidth="0.6" fill="none" strokeDasharray="3 3" />)}
-        {pts.slice(1).map((p) => (
-          <g key={p.n} transform={`translate(${p.x} ${p.y})`}>
-            <ellipse cx="0" cy="0.6" rx="4.2" ry="1.4" fill="#000" opacity="0.2" />
-            <path d="M0 0 C-2 -5 -7 -7 -7 -13 A7 7 0 1 1 7 -13 C7 -7 2 -5 0 0Z" fill={ORANGE} stroke={CHARCOAL} strokeWidth="1.3" />
-            <circle cy="-13" r="3.6" fill="#fff" />
-            <text y="-11.4" textAnchor="middle" fontSize="4.6" fontWeight="800" fill={CHARCOAL} style={{ fontFamily: "'Outfit', sans-serif" }}>{p.n}</text>
-          </g>
-        ))}
       </svg>
+
+      {pts.slice(1).map((p) => (
+        <div
+          key={p.n}
+          className="pointer-events-none absolute"
+          style={{ width: `${SMALL_W}%`, left: `${p.x - 0.44 * SMALL_W}%`, top: `${(p.y - 0.857 * SMALL_H) / 1.2}%` }}
+        >
+          <PinMascot waving={false} className="w-full drop-shadow-[0_2px_0_rgba(0,0,0,0.18)]" />
+        </div>
+      ))}
 
       {first && (
         <>

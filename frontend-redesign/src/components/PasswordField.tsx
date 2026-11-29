@@ -32,7 +32,7 @@ export function PasswordField({
             autoComplete={autoComplete}
             aria-describedby={showRules ? listId : undefined}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full rounded-lg border-2 border-ink bg-cream py-2 pl-3 pr-16 text-[15px] focus:shadow-stamp"
+            className="w-full rounded-lg border-2 border-[#17171A] bg-[#2D2D2F] py-2 pl-3 pr-16 text-[15px] text-white focus:shadow-stamp"
           />
           <button
             type="button"
